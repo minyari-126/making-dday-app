@@ -348,7 +348,12 @@
   #sdTags::-webkit-scrollbar { display:none; }
   #sdTags .chip { padding:5px 11px; font-size:13px; }
   #tagQuick { display:none; flex-wrap:wrap; gap:6px; margin:-4px 0 12px; }
-  #iDate { text-align:left; padding:12px 10px; font-size:16px; min-height:46px; }
+  #iDate { padding:12px 10px; font-size:16px; }
+  /* 아이폰 Safari: 날짜 칸이 폼 밖으로 삐져나오고 글자가 가운데로 가는 문제 */
+  input[type=date] { -webkit-appearance:none; appearance:none; display:block; width:100%; min-width:0; max-width:100%; box-sizing:border-box; min-height:46px; text-align:left; text-align-last:left; }
+  input[type=date]::-webkit-date-and-time-value { text-align:left; }
+  input[type=date]::-webkit-datetime-edit { padding:0; }
+  #dateRow label { text-align:left; }
   #iRemind {
     display:none; margin-bottom:10px; padding:11px 12px; border-radius:10px; font-size:14px;
     border:1px solid var(--line); border-left:4px solid var(--brass); background:var(--card); box-shadow:var(--shadow);
@@ -497,9 +502,7 @@
         <label>제목<input id="t" type="text" maxlength="30" placeholder="예: 수능 일정, 여행, 기념일" autocomplete="off"></label>
       </div>
       <div class="row" id="dateRow">
-        <label>년<input id="y" type="number" inputmode="numeric" placeholder="2026"></label>
-        <label>월<input id="m" type="number" inputmode="numeric" placeholder="12"></label>
-        <label>일<input id="d" type="number" inputmode="numeric" placeholder="25"></label>
+        <label>날짜<input id="dday" type="date"></label>
       </div>
       <div class="row full gap-top">
         <label>목록<select id="c"></select></label>
@@ -1022,13 +1025,10 @@
         ti.type = 'text'; ti.maxLength = 30; ti.value = it.title || ''; ti.placeholder = '제목';
 
         const dates = el('div', 'dates');
-        const mkNum = (v, ph) => {
-          const n = document.createElement('input');
-          n.type = 'number'; n.inputMode = 'numeric'; n.value = v; n.placeholder = ph;
-          return n;
-        };
-        const yi = mkNum(it.y || '', '년'), mo = mkNum(it.m || '', '월'), di = mkNum(it.d || '', '일');
-        dates.append(yi, mo, di);
+        const di = document.createElement('input');
+        di.type = 'date';
+        di.value = it.y ? `${String(it.y).padStart(4, '0')}-${String(it.m).padStart(2, '0')}-${String(it.d).padStart(2, '0')}` : dstr(Date.now());
+        dates.append(di);
 
         const si = document.createElement('select');
         fillSelect(si, it.cat || '');
@@ -1066,9 +1066,10 @@
         const commit = () => {
           const v = ti.value.trim();
           const toSD = si.value === SD;
-          const y = toSD ? 0 : +yi.value, m = toSD ? 0 : +mo.value, d = toSD ? 0 : +di.value;
+          const dv = (di.value || '').split('-').map(Number);
+          const y = toSD ? 0 : (dv[0] || 0), m = toSD ? 0 : (dv[1] || 0), d = toSD ? 0 : (dv[2] || 0);
           if (!v) { err.textContent = '제목을 입력해 주세요'; ti.focus(); return; }
-          if (!toSD && !validDate(y, m, d)) { err.textContent = '올바른 날짜를 입력해 주세요'; return; }
+          if (!toSD && !validDate(y, m, d)) { err.textContent = '날짜를 선택해 주세요'; return; }
           Object.assign(items[it.i], {
             title: v, y, m, d, cat: si.value,
             memo: mOn ? mi.value.trim() : '',
@@ -1218,6 +1219,7 @@
   // '언젠가'를 고르면 날짜 입력칸을 숨김
   function syncFormDate() {
     $('dateRow').style.display = $('c').value === SD ? 'none' : 'flex';
+    if ($('c').value !== SD && !$('dday').value) $('dday').value = dstr(Date.now());   // 날짜를 안 고르면 오늘로 시작
     $('tagQuick').style.display = $('c').value === SD ? 'flex' : 'none';
   }
   function openForm() {
@@ -1250,7 +1252,7 @@
   function closeForm() {
     $('formbox').style.display = 'none';
     $('openBtn').style.display = 'block';
-    ['t', 'y', 'm', 'd', 'n'].forEach(k => $(k).value = '');
+    ['t', 'dday', 'n'].forEach(k => $(k).value = '');
     try { localStorage.removeItem('dday-draft-d'); } catch (e) {}
     formChecks.reset();
     setOpt('memo', false);
@@ -1260,7 +1262,8 @@
 
   function add() {
     const title = $('t').value.trim();
-    const y = +$('y').value, m = +$('m').value, d = +$('d').value;
+    const dv = ($('dday').value || '').split('-').map(Number);
+    const y = dv[0] || 0, m = dv[1] || 0, d = dv[2] || 0;
     const memo = memoOn ? $('n').value.trim() : '';
     const msg = $('msg');
     msg.textContent = '';
@@ -1268,7 +1271,7 @@
     const toSD = cat === SD;
     if (!title) { msg.textContent = '제목을 입력해 주세요'; $('t').focus(); return; }
     if (!toSD) {
-      if (!y || !m || !d) { msg.textContent = '년·월·일을 모두 입력해 주세요'; return; }
+      if (!y || !m || !d) { msg.textContent = '날짜를 선택해 주세요'; return; }
       if (!validDate(y, m, d)) { msg.textContent = '존재하지 않는 날짜예요'; return; }
     }
     items.push({
@@ -1286,7 +1289,7 @@
   $('c').addEventListener('change', syncFormDate);
   $('cancel').addEventListener('click', closeForm);
   $('ok').addEventListener('click', add);
-  ['t', 'y', 'm', 'd'].forEach(k => $(k).addEventListener('keydown', e => { if (e.key === 'Enter') add(); }));
+  $('t').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
 
   /* ================= 아이디어 노트 ================= */
   let ideas = [], icats = [], icurrent = '', iediting = -1;
@@ -1990,8 +1993,8 @@
   function saveDraftD() {
     try {
       if ($('formbox').style.display !== 'block') { localStorage.removeItem('dday-draft-d'); return; }
-      const d = { t: $('t').value, y: $('y').value, m: $('m').value, d: $('d').value, n: $('n').value, c: $('c').value, memoOn, checkOn, checks: formChecks.peek(), cp: formChecks.pending() };
-      if (d.t || d.y || d.m || d.d || d.n || d.checks.length || d.cp.trim()) localStorage.setItem('dday-draft-d', JSON.stringify(d));
+      const d = { t: $('t').value, date: $('dday').value, n: $('n').value, c: $('c').value, memoOn, checkOn, checks: formChecks.peek(), cp: formChecks.pending() };
+      if (d.t || (d.date && d.date !== dstr(Date.now())) || d.n || d.checks.length || d.cp.trim()) localStorage.setItem('dday-draft-d', JSON.stringify(d));
       else localStorage.removeItem('dday-draft-d');
     } catch (e) {}
   }
@@ -2016,7 +2019,10 @@
       if (d && typeof d === 'object') {
         $('formbox').style.display = 'block'; $('openBtn').style.display = 'none';
         fillSelect($('c'), String(d.c || ''));
-        ['t', 'y', 'm', 'd', 'n'].forEach(k => { $(k).value = String(d[k] ?? ''); });
+        ['t', 'n'].forEach(k => { $(k).value = String(d[k] ?? ''); });
+        let dv = String(d.date ?? '');   // 예전 임시저장(년·월·일 따로)도 날짜로 바꿔서 읽기
+        if (!dv && d.y) dv = `${String(d.y).padStart(4, '0')}-${String(d.m || '').padStart(2, '0')}-${String(d.d || '').padStart(2, '0')}`;
+        $('dday').value = /^\d{4}-\d{2}-\d{2}$/.test(dv) ? dv : '';
         syncFormDate();
         setOpt('memo', !!d.memoOn); setOpt('check', !!d.checkOn);
         formChecks.set(Array.isArray(d.checks) ? d.checks : []); formChecks.setPending(d.cp);
