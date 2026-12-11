@@ -322,6 +322,10 @@
   .linkbadge { margin-right:6px; }
   #iSum { display:none; margin:0 2px 8px; padding:8px 12px; border-radius:10px; background:var(--soft); color:var(--sub); font-size:13px; line-height:1.6; }
   #iDup { display:none; margin:-6px 0 12px; padding:6px 10px; border-radius:8px; background:var(--memo-bg); color:var(--memo-fg); font-size:13px; }
+  .cal-todo { margin-top:10px; border-top:1px dashed var(--line); padding-top:6px; }
+  .cal-todo-h { display:flex; align-items:center; justify-content:space-between; width:100%; padding:8px 0; border:0; background:transparent; color:var(--fg); font-family:var(--font-body); font-size:14px; cursor:pointer; }
+  .cal-todo-c { margin:4px 0 8px; padding:8px 10px; border:1px dashed var(--line); border-radius:10px; }
+  .cal-todo-t { font-family:var(--font-serif); font-weight:700; font-size:14px; margin-bottom:2px; }
   /* 토스트 · 배너 · 하이라이트 */
   #toast {
     position:fixed; left:50%; bottom:max(18px, env(safe-area-inset-bottom)); z-index:50;
@@ -507,7 +511,15 @@
       <div class="row full gap-top">
         <label>목록<select id="c"></select></label>
       </div>
-      <div class="opts">
+      <div id="todoOpts" style="display:none">
+        <div class="row full">
+          <label>반복<select id="tdRepeat"><option value="none">반복 없음</option><option value="daily">매일 자동 해제</option><option value="weekly">매주(월요일) 자동 해제</option></select></label>
+        </div>
+        <div class="row full">
+          <label>달력<select id="tdCal"><option value="1">달력 아래에 표시</option><option value="0">달력에 표시 안 함</option></select></label>
+        </div>
+      </div>
+      <div class="opts" id="optsRow">
         <button id="optMemo" class="opt" type="button" data-ic="plus">메모</button>
         <button id="optCheck" class="opt" type="button" data-ic="plus">체크리스트</button>
       </div>
@@ -622,6 +634,9 @@
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   const dstr = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const SD = '__someday__';
+  const TODO = '__todo__';          // '할 일': 날짜 없이 체크리스트만 두는 카드 (반복 자동 해제 가능)
+  const UND = c => c === SD || c === TODO;   // 날짜가 없는 분류
+  let calTodoOpen = false;
   const DIARY = '__diary__';        // 아이디어 탭의 '일기' 전용 목록
   const ASSET = '__asset__';        // 아이디어 탭의 '소재' 전용 목록 (구매한 그림·글·프로그램 기록)
   const ASSET_KINDS = ['2D', '3D', '프로그램', '디자인', '공부', '기타'];
@@ -659,13 +674,18 @@
         memo: String(it.memo ?? ''), cat: cat === LEGACY ? LEGACY_NEW : cat, pinned: !!it.pinned,
         checks: Array.isArray(it.checks)
           ? it.checks.filter(c => c && typeof c.text === 'string').map(c => ({ text: c.text, done: !!c.done }))
-          : []
+          : [],
+        ...(cat === TODO ? {
+          repeat: ['daily', 'weekly'].includes(it.repeat) ? it.repeat : 'none',   // 반복 자동 해제
+          calOn: !!it.calOn,                                                        // 달력 아래에 표시
+          rs: typeof it.rs === 'string' ? it.rs : ''                                // 마지막으로 해제한 기준일
+        } : {})
       };
     })
-    .map(it => it.cat === SD ? { ...it, y: 0, m: 0, d: 0 } : it)      // '언젠가' 항목은 날짜 없음
-    .filter(it => it.cat === SD || validDate(it.y, it.m, it.d));
+    .map(it => UND(it.cat) ? { ...it, y: 0, m: 0, d: 0 } : it)      // '언젠가'·'할 일'은 날짜 없음
+    .filter(it => UND(it.cat) || validDate(it.y, it.m, it.d));
   { const seen = new Set(); items.forEach(it => { if (seen.has(it.id)) it.id = uid(); seen.add(it.id); }); }   // 중복 id 방지
-  if (current && current !== SD && !cats.includes(current)) current = '';
+  if (current && !UND(current) && !cats.includes(current)) current = '';
 
   function save() {
     try {
@@ -750,17 +770,35 @@
     sel.append(o0);
     cats.forEach(c => { const o = el('option', '', c); o.value = c; sel.append(o); });
     const oS = el('option', '', '언젠가 (기한 없음)'); oS.value = SD;
-    sel.append(oS);
-    sel.value = (cats.includes(value) || value === SD) ? value : '';
+    const oT = el('option', '', '할 일 (체크리스트)'); oT.value = TODO;
+    sel.append(oS, oT);
+    sel.value = (cats.includes(value) || UND(value)) ? value : '';
   }
 
   /* ---------- 오늘 날짜 시계 ---------- */
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
   let lastDay = '';
+  // 반복 자동 해제: 앱을 여는 순간(그리고 열려 있는 동안 10초마다) 날이 바뀌었는지 보고 체크를 풀어 줌
+  function repKey(r) {
+    const n = new Date();
+    if (r === 'daily') return dstr(n.getTime());
+    if (r === 'weekly') { const m = new Date(n); m.setDate(n.getDate() - (n.getDay() + 6) % 7); return dstr(m.getTime()); }   // 월요일 기준
+    return '';
+  }
+  function resetRepeats() {
+    let ch = false;
+    items.forEach(it => {
+      if (it.cat !== TODO || !it.repeat || it.repeat === 'none') return;
+      const k = repKey(it.repeat);
+      if (it.rs !== k) { if (it.rs) it.checks.forEach(c => { c.done = false; }); it.rs = k; ch = true; }
+    });
+    return ch;
+  }
   function tick() {
     const n = new Date();
     $('hm').textContent = pad(n.getHours()) + ':' + pad(n.getMinutes());
     tx($('cdate'), `${n.getFullYear()}년 ${n.getMonth() + 1}월 ${n.getDate()}일 ${WD[n.getDay()]}요일`, null, calOpen ? 'chevu' : 'chevd');
+    if (resetRepeats()) { save(); if (editing === -1) renderAll(); }
     const key = n.toDateString();
     if (lastDay && key !== lastDay && editing === -1) renderAll();   // 자정이 지나면 D-day 갱신
     lastDay = key;
@@ -768,7 +806,7 @@
 
   /* ---------- 달력 ---------- */
   function eventsOn(y, m, d) {
-    return items.filter(it => it.cat !== SD && it.y === y && it.m === m && (d === undefined || it.d === d));
+    return items.filter(it => !UND(it.cat) && it.y === y && it.m === m && (d === undefined || it.d === d));
   }
 
   function renderCal() {
@@ -833,7 +871,31 @@
       dl.append(row);
     });
 
-    box.append(head, grid, dl);
+    // 달력에 표시하기로 한 '할 일' 카드: 접었다 펴서 확인·체크
+    const tds = items.filter(it => it.cat === TODO && it.calOn);
+    let tw = null;
+    if (tds.length) {
+      tw = el('div', 'cal-todo');
+      const total = tds.reduce((a, t) => a + t.checks.length, 0), done = tds.reduce((a, t) => a + t.checks.filter(c => c.done).length, 0);
+      const th = btn('', 'cal-todo-h', () => { calTodoOpen = !calTodoOpen; renderCal(); });
+      tx(th, `할 일 ${done}/${total}`, null, calTodoOpen ? 'chevu' : 'chevd');
+      tw.append(th);
+      if (calTodoOpen) tds.forEach(t => {
+        const card = el('div', 'cal-todo-c');
+        card.append(el('div', 'cal-todo-t', t.title || '제목 없음'));
+        if (!t.checks.length) card.append(el('div', 'cal-none', '체크리스트가 비어 있어요'));
+        t.checks.forEach(c => {
+          const row = el('label', 'chk' + (c.done ? ' done' : ''));
+          const cb = document.createElement('input');
+          cb.type = 'checkbox'; cb.checked = !!c.done;
+          cb.addEventListener('change', () => { c.done = cb.checked; save(); renderCal(); renderList(); });
+          row.append(cb, el('span', '', c.text));
+          card.append(row);
+        });
+        tw.append(card);
+      });
+    }
+    box.append(head, grid, dl, ...(tw ? [tw] : []));
   }
 
   $('cdate').addEventListener('click', () => {
@@ -916,8 +978,9 @@
       });
       return b;
     };
-    tabs.append(mk('', '전체', items.filter(i => i.cat !== SD).length));      // '언젠가' 항목은 전체에 포함하지 않음
+    tabs.append(mk('', '전체', items.filter(i => !UND(i.cat)).length));      // '언젠가' 항목은 전체에 포함하지 않음
     tabs.append(mk(SD, '언젠가', items.filter(i => i.cat === SD).length));
+    tabs.append(mk(TODO, '할 일', items.filter(i => i.cat === TODO).length));
     cats.forEach(c => tabs.append(mk(c, c, items.filter(i => i.cat === c).length)));
     const add = el('button', 'chip add'); tx(add, '목록', 'plus');
     add.type = 'button';
@@ -966,7 +1029,7 @@
       return;
     }
 
-    if (current && current !== SD) {     // '언젠가'는 이름 수정·삭제 불가
+    if (current && !UND(current)) {     // '언젠가'는 이름 수정·삭제 불가
       const bar = el('div', ''); bar.id = 'catbar';
       bar.append(btn('이름 수정', '', () => { catMode = 'rename'; confirmDel = false; catErr = ''; renderCatArea(); }));
       if (!confirmDel) {
@@ -990,11 +1053,11 @@
     const list = $('list');
     list.innerHTML = '';
     const view = items.map((it, i) => ({ ...it, i }))
-      .filter(it => current ? it.cat === current : it.cat !== SD)
+      .filter(it => current ? it.cat === current : !UND(it.cat))
       .filter(it => !(current === SD && sdTag) || hasTagIn(it.title + ' ' + it.memo, sdTag))
       .sort((a, b) => {
         if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;   // 고정한 일정이 맨 위
-        if (current === SD) return a.i - b.i;     // '언젠가'는 등록한 순서대로
+        if (current === SD || current === TODO) return a.i - b.i;     // '언젠가'·'할 일'은 등록한 순서대로
         const da = diffDays(a.y, a.m, a.d), db = diffDays(b.y, b.m, b.d);
         const pa = da < 0, pb = db < 0;
         if (pa !== pb) return pa ? 1 : -1;      // 다가오는 일정이 먼저, 지난 일정은 아래로
@@ -1006,7 +1069,7 @@
       const top = el('div', 'top');
       const info = el('div', 'info');
       li.dataset.id = it.id;
-      const sd = it.cat === SD;                 // '언젠가' 항목은 D-day 배지 없음
+      const sd = UND(it.cat);                   // '언젠가'·'할 일'은 D-day 배지 없음
       const dd = sd ? null : el('span', 'dd', label(diffDays(it.y, it.m, it.d)));
       if (dd) {
         const st = ddStyle(diffDays(it.y, it.m, it.d));
@@ -1032,9 +1095,16 @@
 
         const si = document.createElement('select');
         fillSelect(si, it.cat || '');
-        const syncDates = () => { dates.style.display = si.value === SD ? 'none' : 'flex'; };
-        si.addEventListener('change', syncDates);
+        const syncDates = () => { dates.style.display = UND(si.value) ? 'none' : 'flex'; };
+        si.addEventListener('change', () => { syncDates(); syncTodo(); });
         syncDates();
+        // 할 일 전용 선택: 반복 · 달력 표시
+        const rep = document.createElement('select');
+        [['none', '반복 없음'], ['daily', '매일 자동 해제'], ['weekly', '매주(월요일) 자동 해제']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; rep.append(o); });
+        rep.value = it.repeat || 'none';
+        const calS = document.createElement('select');
+        [['1', '달력 아래에 표시'], ['0', '달력에 표시 안 함']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; calS.append(o); });
+        calS.value = it.calOn ? '1' : '0';
 
         const mi = document.createElement('textarea');
         mi.rows = 2; mi.maxLength = 200; mi.value = it.memo || ''; mi.placeholder = '메모';
@@ -1060,20 +1130,29 @@
           tx(cb2, '체크리스트', cOn ? 'check' : 'plus');
         }
         sync();
+        function syncTodo() {
+          const t = si.value === TODO;
+          rep.style.display = calS.style.display = t ? '' : 'none';
+          mb.style.display = cb2.style.display = mi.style.display = t ? 'none' : '';
+          if (t) { mOn = false; cOn = true; sync(); mi.style.display = 'none'; mb.style.display = cb2.style.display = 'none'; }
+          else sync();
+        }
+        syncTodo();
 
         const err = el('div', ''); err.style.cssText = 'font-size:13px;color:var(--danger)';
 
         const commit = () => {
           const v = ti.value.trim();
-          const toSD = si.value === SD;
+          const toSD = UND(si.value);
           const dv = (di.value || '').split('-').map(Number);
           const y = toSD ? 0 : (dv[0] || 0), m = toSD ? 0 : (dv[1] || 0), d = toSD ? 0 : (dv[2] || 0);
           if (!v) { err.textContent = '제목을 입력해 주세요'; ti.focus(); return; }
           if (!toSD && !validDate(y, m, d)) { err.textContent = '날짜를 선택해 주세요'; return; }
           Object.assign(items[it.i], {
             title: v, y, m, d, cat: si.value,
-            memo: mOn ? mi.value.trim() : '',
-            checks: cOn ? ce.get() : []
+            memo: (mOn && si.value !== TODO) ? mi.value.trim() : '',
+            checks: cOn ? ce.get() : [],
+            ...(si.value === TODO ? { repeat: rep.value, calOn: calS.value === '1', rs: repKey(rep.value) } : {})
           });
           editing = -1; save(); renderAll();
         };
@@ -1084,7 +1163,7 @@
           btn('취소', '', () => { editing = -1; renderList(); }),
           btn('저장', 'primary', commit)
         );
-        box.append(ti, dates, si, opts, mi, cwrap, err, btns);
+        box.append(ti, dates, si, rep, calS, opts, mi, cwrap, err, btns);
         li.append(box);
         list.appendChild(li);
         return;
@@ -1097,7 +1176,8 @@
       if (imminent) li.classList.add('safe');
       const dt = el('span', 'dt');
       const refreshDt = () => {
-        let s = sd ? '기한 없음' : `${it.y}.${pad(it.m)}.${pad(it.d)}`;
+        let s = it.cat === TODO ? (it.repeat === 'daily' ? '매일 반복' : it.repeat === 'weekly' ? '매주 반복' : '반복 없음') + (it.calOn ? ' · 달력 표시' : '')
+          : sd ? '기한 없음' : `${it.y}.${pad(it.m)}.${pad(it.d)}`;
         if (!current && it.cat) s += ` · ${it.cat}`;
         if (checks.length) s += ` · ${checks.filter(c => c.done).length}/${checks.length}`;
         if (imminent) s += checks.every(c => c.done) ? ' · 준비 완료' : ' · 안전 확인';
@@ -1123,7 +1203,7 @@
       li.append(top);
 
       const obj = items[it.i];
-      if (imminent && !autoOpened.has(obj)) { autoOpened.add(obj); openCheck.add(obj); }   // 임박하면 한 번 자동으로 펼침
+      if ((imminent || it.cat === TODO) && !autoOpened.has(obj)) { autoOpened.add(obj); openCheck.add(obj); }   // 임박한 일정·할 일은 한 번 자동으로 펼침
       const box = el('div', 'checks');
       const memoBox = it.memo ? el('div', 'memo', it.memo) : null;
       const folds = el('div', 'folds');
@@ -1202,6 +1282,7 @@
     const empty = $('empty');
     empty.style.display = view.length ? 'none' : 'block';
     fillEmpty(empty, current === SD ? '언젠가 할 일이 아직 없어요'
+      : current === TODO ? '할 일 카드가 아직 없어요'
       : current ? `'${current}' 목록에 등록된 디데이가 없어요` : '등록된 디데이가 없어요');
   }
 
@@ -1218,9 +1299,14 @@
   /* ---------- 일정 추가 폼 ---------- */
   // '언젠가'를 고르면 날짜 입력칸을 숨김
   function syncFormDate() {
-    $('dateRow').style.display = $('c').value === SD ? 'none' : 'flex';
-    if ($('c').value !== SD && !$('dday').value) $('dday').value = dstr(Date.now());   // 날짜를 안 고르면 오늘로 시작
-    $('tagQuick').style.display = $('c').value === SD ? 'flex' : 'none';
+    const c = $('c').value, und = UND(c);
+    $('dateRow').style.display = und ? 'none' : 'flex';
+    if (!und && !$('dday').value) $('dday').value = dstr(Date.now());   // 날짜를 안 고르면 오늘로 시작
+    $('tagQuick').style.display = c === SD ? 'flex' : 'none';
+    $('todoOpts').style.display = c === TODO ? 'block' : 'none';
+    $('optsRow').style.display = c === TODO ? 'none' : '';
+    $('t').placeholder = c === TODO ? '예: 집안일, 장보기' : '예: 수능 일정, 여행, 기념일';
+    if (c === TODO) { setOpt('memo', false); setOpt('check', true); }   // 할 일은 체크리스트만
   }
   function openForm() {
     $('formbox').style.display = 'block';
@@ -1253,6 +1339,7 @@
     $('formbox').style.display = 'none';
     $('openBtn').style.display = 'block';
     ['t', 'dday', 'n'].forEach(k => $(k).value = '');
+    $('tdRepeat').value = 'none'; $('tdCal').value = '1';
     try { localStorage.removeItem('dday-draft-d'); } catch (e) {}
     formChecks.reset();
     setOpt('memo', false);
@@ -1268,17 +1355,18 @@
     const msg = $('msg');
     msg.textContent = '';
     const cat = $('c').value;
-    const toSD = cat === SD;
+    const toSD = UND(cat);
     if (!title) { msg.textContent = '제목을 입력해 주세요'; $('t').focus(); return; }
     if (!toSD) {
       if (!y || !m || !d) { msg.textContent = '날짜를 선택해 주세요'; return; }
       if (!validDate(y, m, d)) { msg.textContent = '존재하지 않는 날짜예요'; return; }
     }
     items.push({
-      id: uid(), title, y: toSD ? 0 : y, m: toSD ? 0 : m, d: toSD ? 0 : d, memo, cat, pinned: false,
-      checks: checkOn ? formChecks.get() : []
+      id: uid(), title, y: toSD ? 0 : y, m: toSD ? 0 : m, d: toSD ? 0 : d, memo: cat === TODO ? '' : memo, cat, pinned: false,
+      checks: (checkOn || cat === TODO) ? formChecks.get() : [],
+      ...(cat === TODO ? { repeat: $('tdRepeat').value, calOn: $('tdCal').value === '1', rs: repKey($('tdRepeat').value) } : {})
     });
-    if (toSD) current = SD;      // '전체'에는 보이지 않으니, 방금 넣은 항목을 바로 볼 수 있게 '언젠가' 탭으로 이동
+    if (toSD) current = cat;      // '전체'에는 보이지 않으니, 방금 넣은 항목을 바로 볼 수 있게 해당 탭('언젠가'·'할 일')으로 이동
     editing = -1;
     save();
     closeForm();
@@ -1676,7 +1764,7 @@
         }
       }
       const lk = n.type !== 'diary' && n.link && items.find(x => x.id === n.link);
-      if (lk) li.append(btn('' + (lk.title || '제목 없음') + (lk.cat === SD ? '' : ' · ' + label(diffDays(lk.y, lk.m, lk.d))), 'linkbadge', () => goToItem(lk.id)));
+      if (lk) li.append(btn('' + (lk.title || '제목 없음') + (UND(lk.cat) ? '' : ' · ' + label(diffDays(lk.y, lk.m, lk.d))), 'linkbadge', () => goToItem(lk.id)));
       if (obj === focusObj) li.classList.add('pulse');
       const tags = extractTags(n.body);
       if (tags.length) {
@@ -1857,8 +1945,8 @@
   function fillLinkSelect(sel, value) {
     sel.innerHTML = '';
     const o0 = el('option', '', '연결 안 함'); o0.value = ''; sel.append(o0);
-    items.map(it => ({ it, d: it.cat === SD ? 9e5 : diffDays(it.y, it.m, it.d) }))
-      .filter(x => x.d >= 0 || x.it.id === value)
+    items.map(it => ({ it, d: UND(it.cat) ? 9e5 : diffDays(it.y, it.m, it.d) }))
+      .filter(x => x.it.cat !== TODO && (x.d >= 0 || x.it.id === value))
       .sort((a, b) => a.d - b.d)
       .forEach(x => {
         const o = el('option', '', (x.it.title || '제목 없음') + (x.it.cat === SD ? ' (언젠가)' : ` (${label(x.d)})`));
@@ -1922,7 +2010,7 @@
   function goToItem(id) {
     const i = items.findIndex(x => x.id === id);
     if (i < 0) return;
-    current = items[i].cat === SD ? SD : ''; sdTag = ''; editing = -1;
+    current = UND(items[i].cat) ? items[i].cat : ''; sdTag = ''; editing = -1;
     save(); renderAll(true); setMode('D', true);
     requestAnimationFrame(() => {
       const t = document.querySelector(`#list li[data-id="${id}"]`);
@@ -1993,7 +2081,7 @@
   function saveDraftD() {
     try {
       if ($('formbox').style.display !== 'block') { localStorage.removeItem('dday-draft-d'); return; }
-      const d = { t: $('t').value, date: $('dday').value, n: $('n').value, c: $('c').value, memoOn, checkOn, checks: formChecks.peek(), cp: formChecks.pending() };
+      const d = { t: $('t').value, date: $('dday').value, n: $('n').value, c: $('c').value, rp: $('tdRepeat').value, tc: $('tdCal').value, memoOn, checkOn, checks: formChecks.peek(), cp: formChecks.pending() };
       if (d.t || (d.date && d.date !== dstr(Date.now())) || d.n || d.checks.length || d.cp.trim()) localStorage.setItem('dday-draft-d', JSON.stringify(d));
       else localStorage.removeItem('dday-draft-d');
     } catch (e) {}
@@ -2023,6 +2111,7 @@
         let dv = String(d.date ?? '');   // 예전 임시저장(년·월·일 따로)도 날짜로 바꿔서 읽기
         if (!dv && d.y) dv = `${String(d.y).padStart(4, '0')}-${String(d.m || '').padStart(2, '0')}-${String(d.d || '').padStart(2, '0')}`;
         $('dday').value = /^\d{4}-\d{2}-\d{2}$/.test(dv) ? dv : '';
+        $('tdRepeat').value = ['daily', 'weekly'].includes(d.rp) ? d.rp : 'none'; $('tdCal').value = d.tc === '0' ? '0' : '1';
         syncFormDate();
         setOpt('memo', !!d.memoOn); setOpt('check', !!d.checkOn);
         formChecks.set(Array.isArray(d.checks) ? d.checks : []); formChecks.setPending(d.cp);
@@ -2171,8 +2260,10 @@
   renderAll(true);
   tick();
   setInterval(tick, 10000);
+  if (resetRepeats()) save();
   restoreDrafts();
   announceDraft();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });   // 앱으로 돌아오면 날이 바뀌었는지 확인
   renderBk();
   try {
     if (sessionStorage.getItem('dday-imported')) {
