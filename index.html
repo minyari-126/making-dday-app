@@ -40,6 +40,13 @@
     --dd-x-bg:#E3E6D3;  --dd-x-fg:#434B33;  --dd-x-dot:#7D866A;
     --br-badge:10px;
     /* 일러스트 장식 */
+    --dc-a:#8A7390; --dc-a-f:rgba(138,115,144,.30);
+    --dc-stem:#7D866A; --dc-leaf:#7D866A; --dc-leaf-f:rgba(125,134,106,.20);
+    --dc-leaf2:#939C80; --dc-leaf2-f:rgba(147,156,128,.22);
+    --dc-wild:#D9A05B; --dc-wild-f:rgba(217,160,91,.32);
+    --dc-ck-a:#B7A3BF; --dc-ck-a-f:rgba(183,163,191,.24);
+    --dc-ck-stem:#98A37E; --dc-ck-leaf:#98A37E; --dc-ck-leaf-f:rgba(152,163,126,.20);
+    --dc-ck-wild:#E0AC68; --dc-ck-wild-f:rgba(224,172,104,.32);
     --font-body:"Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     --font-serif:"Gowun Batang", "Noto Serif KR", "Nanum Myeongjo", "Batang", serif;
     --font-cute:var(--font-serif);
@@ -143,7 +150,7 @@
   }
   #catbar button.danger, #icatbar button.danger { color:var(--danger); border-color:var(--danger-bd); }
   .catform { display:flex; gap:8px; margin-top:8px; }
-  .catform input { flex:1; padding:10px 12px; font-size:15px; text-align:left; }
+  .catform input { flex:1; padding:10px 12px; font-size:16px; text-align:left; }
   .catform button.primary { background:var(--green); border-color:var(--green-d); color:var(--on-g); }
   #catmsg, #icatmsg { font-size:12px; color:var(--danger); margin-top:4px; }
 
@@ -168,6 +175,13 @@
   }
   /* 시계 비(다크 전용) · 빈 화면 · 아이디어 노트 장식 */
   .clock { position:relative; overflow:hidden; }
+  .clock > *:not(.rain) { position:relative; }
+  .clock .rain { display:none; position:absolute; left:0; top:0; width:100%; height:150px; pointer-events:none; }
+  html[data-theme=dark] .clock .rain { display:block; }
+  .th-d { display:none; }
+  html[data-theme=dark] .th-l { display:none; }
+  html[data-theme=dark] .th-d { display:block; }
+  .empty-art { display:block; margin:0 auto 6px; }
   #empty b, #iEmpty b { display:block; font-family:var(--font-serif); font-size:15px; color:var(--fg); margin-bottom:2px; }
   #empty .sub, #iEmpty .sub { font-size:13px; }
   #iList li { position:relative; background-color:var(--card);
@@ -214,7 +228,7 @@
   .ced { display:flex; flex-direction:column; gap:6px; }
   .crows { display:flex; flex-direction:column; gap:6px; }
   .crow, .cadd { display:flex; gap:6px; align-items:center; }
-  .ced input[type=text] { flex:1; min-width:0; padding:9px 12px; font-size:15px; text-align:left; }
+  .ced input[type=text] { flex:1; min-width:0; padding:9px 12px; font-size:16px; text-align:left; }
   .cadd button {
     flex:none; padding:9px 14px; font-size:14px; border-radius:10px; cursor:pointer; font-family:var(--font-body);
     border:1px solid var(--line); background:var(--soft); color:var(--green-d);
@@ -333,7 +347,7 @@
   mark { background:var(--mark); color:inherit; border-radius:3px; padding:0 1px; }
   .srow { display:flex; gap:8px; margin-bottom:8px; }
   .srow #iSearch { flex:1; min-width:0; margin-bottom:0; }
-  #iSort { flex:none; width:auto; padding:10px 8px; font-size:14px; }
+  #iSort { flex:none; width:auto; padding:10px 8px; font-size:16px; }
   #sdTags { display:none; gap:6px; overflow-x:auto; padding:2px 2px 6px; margin-top:6px; }
   #sdTags::-webkit-scrollbar { display:none; }
   #sdTags .chip { padding:5px 11px; font-size:13px; }
@@ -370,7 +384,7 @@
   .bk-btns .chip { font-size:14px; }
   .bk-file { position:relative; display:inline-block; }
   .bk-file input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
-  #bkPaste { min-height:84px; font-size:14px; }
+  #bkPaste { min-height:84px; font-size:16px; }
   #bkMsg { font-size:13px; color:var(--sub); margin-top:6px; min-height:16px; }
 
   /* 다크 2 · 비에 젖은 숲과 짙은 흙 */
@@ -397,12 +411,55 @@
     --dd-30-bg:#d5dcc0; --dd-30-fg:#3b4a2b; --dd-30-dot:#6f7f55;
     --dd-x-bg:#e3e6d3;  --dd-x-fg:#434b33;  --dd-x-dot:#7d866a;
     /* 일러스트 장식 */
+    --dc-a:#93BA9B; --dc-a-f:rgba(147,186,155,.22);
+    --dc-stem:#7F9086; --dc-leaf:#93BA9B; --dc-leaf-f:rgba(94,127,102,.42);
+    --dc-leaf2:#A8C7A0; --dc-leaf2-f:rgba(168,199,160,.18);
+    --dc-wild:#D19A5E; --dc-wild-f:rgba(209,154,94,.30);
+    --dc-ck-a:var(--dc-a); --dc-ck-a-f:var(--dc-a-f);
+    --dc-ck-stem:var(--dc-stem); --dc-ck-leaf:var(--dc-leaf); --dc-ck-leaf-f:rgba(94,127,102,.50);
+    --dc-ck-wild:var(--dc-wild); --dc-ck-wild-f:var(--dc-wild-f);
   }
+
+  /* ───── 일러스트 장식 (인라인 SVG · symbol/use) ───── */
+  .dc-defs { position:absolute; width:0; height:0; overflow:hidden; }
+  .dc-st, .dc-lv, .dc-lv2, .dc-bud, .dc-wf, .dc-gr, .dc-vn {
+    fill:none; stroke-width:var(--dc-sw,1.3); stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+  .dc-st { stroke:var(--dc-stem); }
+  .dc-lv { stroke:var(--dc-leaf); fill:var(--dc-leaf-f); }
+  .dc-lv2 { stroke:var(--dc-leaf2); fill:var(--dc-leaf2-f); }
+  .dc-bud { stroke:var(--dc-a); fill:var(--dc-a-f); }
+  .dc-wf { stroke:var(--dc-wild); fill:var(--dc-wild-f); }
+  .dc-gr { stroke:var(--dc-leaf2); }
+  .dc-vn { stroke:var(--dc-leaf); stroke-width:.8; opacity:.55; }
+  .dc-dot { fill:var(--dc-a); stroke:none; }
   /* 1) 제목 양옆 */
   .ttlrow { display:flex; align-items:center; gap:8px; }
+  .dc-h1 { width:40px; height:16px; flex:none; opacity:.85; pointer-events:none; --dc-sw:1.1; }
+  .dc-h1.r { transform:scaleX(-1); }
+  /* 2) 시계 모서리 : 글자보다 뒤, 카드 바깥 모서리에만 */
+  .clock > svg.dc-ck { position:absolute; z-index:0; pointer-events:none; opacity:.78;
+    --dc-a:var(--dc-ck-a); --dc-a-f:var(--dc-ck-a-f); --dc-stem:var(--dc-ck-stem); --dc-leaf:var(--dc-ck-leaf);
+    --dc-leaf-f:var(--dc-ck-leaf-f); --dc-wild:var(--dc-ck-wild); --dc-wild-f:var(--dc-ck-wild-f); }
+  .clock > svg.dc-ck.tr { top:0; right:0; width:68px; height:68px; }
+  .clock > svg.dc-ck.bl { left:0; bottom:0; width:36px; height:84px; }
+  html[data-theme=dark] .clock > svg.dc-ck { opacity:.62; }
+  .clock:has(#cal:not([hidden])) { padding-bottom:30px; }
+  /* 3) 일정 추가 아래 줄 */
+  .dc-row { display:flex; justify-content:center; height:50px; margin-top:14px; pointer-events:none; }
+  .dc-row svg { width:260px; max-width:100%; height:50px; opacity:.85; }
 </style>
 </head>
 <body>
+  <svg class="dc-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="dc-lav-stalk" viewBox="-10 -60 20 60"><path class="dc-lv" d="M0 -1C-5 -4 -8 -10 -8.5 -16 -4 -12 -1.5 -7 0 -1Z"/><path class="dc-lv" d="M.2 -2C4 -5 6 -9 6.2 -13 3 -10 1 -6.5 .2 -2Z"/><path class="dc-st" d="M0 0C-1.2 -14 1.4 -30 .4 -52"/><ellipse class="dc-bud" cx="-2.4" cy="-23" rx="3" ry="1.5" transform="rotate(45 -2.4 -23)"/><ellipse class="dc-bud" cx="3.3" cy="-27" rx="3" ry="1.5" transform="rotate(-45 3.3 -27)"/><ellipse class="dc-bud" cx="-1" cy="-31" rx="3" ry="1.5" transform="rotate(45 -1 -31)"/><ellipse class="dc-bud" cx="3.7" cy="-35" rx="3" ry="1.5" transform="rotate(-45 3.7 -35)"/><ellipse class="dc-bud" cx="-1.3" cy="-39" rx="2.8" ry="1.4" transform="rotate(45 -1.3 -39)"/><ellipse class="dc-bud" cx="3.3" cy="-43" rx="2.7" ry="1.4" transform="rotate(-45 3.3 -43)"/><ellipse class="dc-bud" cx="-1.7" cy="-46.5" rx="2.4" ry="1.3" transform="rotate(45 -1.7 -46.5)"/><ellipse class="dc-bud" cx="2.9" cy="-50" rx="2.3" ry="1.2" transform="rotate(-45 2.9 -50)"/><ellipse class="dc-bud" cx=".4" cy="-55.5" rx="1.3" ry="2.4"/></symbol>
+    <symbol id="dc-wild" viewBox="-12 -34 24 34"><path class="dc-st" d="M0 0C1.2 -7 -1.4 -15 .2 -21.5"/><path class="dc-lv" d="M.3 -8C4.2 -9 6.8 -12 7 -15.5 3.6 -14.8 1.2 -12 .3 -8Z"/><g class="dc-wfg"><ellipse class="dc-wf" cx=".2" cy="-29.8" rx="2.3" ry="3.5"/><ellipse class="dc-wf" cx=".2" cy="-29.8" rx="2.3" ry="3.5" transform="rotate(72 .2 -26)"/><ellipse class="dc-wf" cx=".2" cy="-29.8" rx="2.3" ry="3.5" transform="rotate(144 .2 -26)"/><ellipse class="dc-wf" cx=".2" cy="-29.8" rx="2.3" ry="3.5" transform="rotate(216 .2 -26)"/><ellipse class="dc-wf" cx=".2" cy="-29.8" rx="2.3" ry="3.5" transform="rotate(288 .2 -26)"/></g><circle class="dc-wf" cx=".2" cy="-26" r="1.4"/></symbol>
+    <symbol id="dc-herb" viewBox="-10 -50 20 50"><path class="dc-st" d="M0 0C1 -14 -1 -30 .6 -45"/><ellipse class="dc-lv" cx="-3" cy="-10" rx="3.6" ry="1.3" transform="rotate(35 -3 -10)"/><ellipse class="dc-lv" cx="3.2" cy="-15" rx="3.6" ry="1.3" transform="rotate(-35 3.2 -15)"/><ellipse class="dc-lv" cx="-3.2" cy="-20" rx="3.6" ry="1.3" transform="rotate(35 -3.2 -20)"/><ellipse class="dc-lv" cx="3.3" cy="-25" rx="3.6" ry="1.3" transform="rotate(-35 3.3 -25)"/><ellipse class="dc-lv" cx="-3" cy="-30" rx="3.4" ry="1.3" transform="rotate(35 -3 -30)"/><ellipse class="dc-lv" cx="3.1" cy="-35" rx="3.3" ry="1.2" transform="rotate(-35 3.1 -35)"/><ellipse class="dc-lv" cx="-2.4" cy="-39" rx="3" ry="1.2" transform="rotate(35 -2.4 -39)"/><ellipse class="dc-lv" cx="2.8" cy="-43" rx="2.8" ry="1.1" transform="rotate(-35 2.8 -43)"/><ellipse class="dc-lv" cx=".6" cy="-47" rx="1.2" ry="2.4"/></symbol>
+    <symbol id="dc-euc-round" viewBox="-10 -60 20 60"><path class="dc-st" d="M0 0C-1.5 -16 1.8 -34 .5 -52"/><circle class="dc-lv" cx="-4.9" cy="-13" r="4.2"/><circle class="dc-lv2" cx="2.3" cy="-16" r="4"/><circle class="dc-lv" cx="-2.8" cy="-25" r="3.7"/><circle class="dc-lv2" cx="3.6" cy="-28" r="3.5"/><circle class="dc-lv" cx="-1.2" cy="-36" r="3.1"/><circle class="dc-lv2" cx="4.1" cy="-38.5" r="3"/><circle class="dc-lv" cx="-1" cy="-45" r="2.6"/><circle class="dc-lv2" cx="3.1" cy="-47" r="2.5"/><circle class="dc-lv" cx=".5" cy="-54.5" r="2.3"/></symbol>
+    <symbol id="dc-euc-big" viewBox="-14 -60 28 60"><path class="dc-st" d="M0 0C-2 -18 2 -38 0 -53"/><ellipse class="dc-lv" cx="-7.2" cy="-15" rx="6.4" ry="4.8" transform="rotate(20 -7.2 -15)"/><path class="dc-vn" d="M-1.4 -12.8L-11.6 -16.6"/><ellipse class="dc-lv2" cx="7.2" cy="-29" rx="6" ry="4.6" transform="rotate(-20 7.2 -29)"/><path class="dc-vn" d="M1.4 -27L11.4 -31"/><ellipse class="dc-lv" cx="-4.9" cy="-41" rx="5.2" ry="4" transform="rotate(20 -4.9 -41)"/><ellipse class="dc-lv2" cx="5.2" cy="-48" rx="4.6" ry="3.5" transform="rotate(-20 5.2 -48)"/><circle class="dc-lv" cx=".5" cy="-56" r="3.2"/></symbol>
+    <symbol id="dc-grass" viewBox="-12 -60 24 60"><path class="dc-gr" d="M-1 0C-3 -20 -8 -40 -10 -56"/><path class="dc-gr" d="M0 0C.4 -22 2.6 -40 1.2 -58"/><path class="dc-gr" d="M1 0C4 -18 9 -34 11 -50"/><path class="dc-gr" d="M-.5 0C-1.5 -12 -4 -22 -6.5 -32"/><path class="dc-gr" d="M.5 0C2.5 -10 6 -18 7.5 -26"/></symbol>
+    <symbol id="dc-berry" viewBox="-12 -60 24 60"><path class="dc-lv2" d="M0 -2C-4 -4 -7 -8 -7.4 -12 -3.8 -9.8 -1.2 -6.4 0 -2Z"/><path class="dc-st" d="M0 0C1 -14 -2 -30 1.5 -52"/><path class="dc-st" d="M-.3 -19C-4 -25 -7 -28 -9 -35"/><path class="dc-st" d="M.2 -33C4 -37 6.5 -41 8 -48"/><circle class="dc-dot" cx="-9" cy="-36.5" r="1.9"/><circle class="dc-dot" cx="8" cy="-49.5" r="1.9"/><circle class="dc-dot" cx="1.6" cy="-54" r="2.1"/><circle class="dc-dot" cx="-5" cy="-28" r="1.4"/><circle class="dc-dot" cx="5" cy="-41" r="1.5"/><circle class="dc-dot" cx="-1.6" cy="-43" r="1.3"/></symbol>
+    <symbol id="dc-euc-thin" viewBox="-10 -60 20 60"><path class="dc-st" d="M0 0C2 -14 -1 -32 .2 -54"/><path class="dc-lv2" d="M.5 -5C-3 -6.5 -5.5 -9.5 -6.3 -13.5 -3.3 -12 -1.2 -9 .5 -5Z"/><path class="dc-lv2" d="M.8 -12C-3.5 -14 -7.5 -18 -9.2 -24 -4.8 -22.4 -1.6 -18.2 .8 -12Z"/><path class="dc-lv2" d="M.6 -22C4.5 -24 8 -28 9.4 -34 5 -32.6 1.8 -28.4 .6 -22Z"/><path class="dc-lv2" d="M.3 -34C-3.4 -36 -6.6 -40 -8 -46 -4 -44.6 -1.4 -40.6 .3 -34Z"/><path class="dc-lv2" d="M.3 -43C3.2 -45 5.8 -48.5 6.8 -53.5 3.4 -52.2 1.2 -48.6 .3 -43Z"/><path class="dc-lv2" d="M.2 -54C-1 -56 -.8 -58 .2 -59.5 1.2 -58 1.2 -56 .2 -54Z"/></symbol>
+  </svg>
   <div class="modes" role="tablist" aria-label="화면 전환">
     <button id="modeD" class="mode on" type="button" role="tab" aria-selected="true" data-ic="cal">D-Day</button>
     <button id="modeI" class="mode" type="button" role="tab" aria-selected="false" data-ic="idea">아이디어</button>
@@ -410,15 +467,20 @@
   </div>
 
   <div class="ttlrow">
-    
+    <svg class="dc-h1 icon-light" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><use href="#dc-lav-stalk" x="-10" y="-60" width="20" height="60" transform="translate(38 9) rotate(-90) scale(.6)"/></svg><svg class="dc-h1 icon-dark" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><use href="#dc-euc-round" x="-10" y="-60" width="20" height="60" transform="translate(38 9) rotate(-90) scale(.6)"/></svg>
     <h1 id="ttl">D-Day</h1>
-    
+    <svg class="dc-h1 r icon-light" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><use href="#dc-lav-stalk" x="-10" y="-60" width="20" height="60" transform="translate(38 9) rotate(-90) scale(.6)"/></svg><svg class="dc-h1 r icon-dark" viewBox="0 0 40 16" aria-hidden="true" focusable="false"><use href="#dc-euc-round" x="-10" y="-60" width="20" height="60" transform="translate(38 9) rotate(-90) scale(.6)"/></svg>
   </div>
   <div id="bkBanner" class="bk-banner" hidden></div>
 
   <div class="view" id="viewD">
 
   <div class="clock" aria-label="오늘 날짜와 현재 시각">
+    <svg class="rain" viewBox="0 0 360 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true" fill="none" stroke="#CFE3D6" stroke-opacity=".12" stroke-width=".9" stroke-linecap="round"><line x1="40" y1="6" x2="36.1" y2="20"/><line x1="104" y1="2" x2="100.6" y2="14"/><line x1="228" y1="4" x2="224.4" y2="17"/><line x1="300" y1="8" x2="296.1" y2="22"/><line x1="14" y1="38" x2="10.4" y2="51"/><line x1="46" y1="62" x2="42.6" y2="74"/><line x1="24" y1="92" x2="20.1" y2="106"/><line x1="52" y1="118" x2="48.6" y2="130"/><line x1="322" y1="30" x2="318.4" y2="43"/><line x1="344" y1="58" x2="340.6" y2="70"/><line x1="300" y1="84" x2="296.1" y2="98"/><line x1="332" y1="110" x2="328.4" y2="123"/></svg>
+    <svg class="dc-ck tr icon-light" viewBox="0 0 68 68" aria-hidden="true" focusable="false"><use href="#dc-lav-stalk" x="-10" y="-60" width="20" height="60" transform="translate(64 2) rotate(198) scale(.9)"/><use href="#dc-lav-stalk" x="-10" y="-60" width="20" height="60" transform="translate(64 2) rotate(216)"/><use href="#dc-lav-stalk" x="-10" y="-60" width="20" height="60" transform="translate(64 2) rotate(234) scale(.8)"/></svg>
+    <svg class="dc-ck bl icon-light" viewBox="0 0 36 84" aria-hidden="true" focusable="false"><use href="#dc-lav-stalk" x="-10" y="-60" width="20" height="60" transform="translate(8 83) rotate(8) scale(.95)"/><use href="#dc-wild" x="-12" y="-34" width="24" height="34" transform="translate(25 83) rotate(6) scale(.85)"/></svg>
+    <svg class="dc-ck tr icon-dark" viewBox="0 0 68 68" aria-hidden="true" focusable="false"><use href="#dc-euc-big" x="-14" y="-60" width="28" height="60" transform="translate(64 2) rotate(205)"/><use href="#dc-euc-big" x="-14" y="-60" width="28" height="60" transform="translate(64 2) rotate(232) scale(.8)"/></svg>
+    <svg class="dc-ck bl icon-dark" viewBox="0 0 36 84" aria-hidden="true" focusable="false"><use href="#dc-euc-big" x="-14" y="-60" width="28" height="60" transform="translate(12 83) rotate(3) scale(.9)"/><use href="#dc-euc-big" x="-14" y="-60" width="28" height="60" transform="translate(12 83) rotate(32) scale(.5)"/></svg>
     <div class="cl-label">오 늘</div>
     <div class="cl-time"><span id="hm">--:--</span></div>
     <button id="cdate" type="button" aria-expanded="false"></button>
@@ -479,6 +541,7 @@
       </div>
       <div id="msg"></div>
     </div>
+    <div class="dc-row" aria-hidden="true"><svg class="icon-light" viewBox="0 0 260 50" aria-hidden="true" focusable="false"><use href="#dc-lav-stalk" x="-10" y="-60" width="20" height="60" transform="translate(26 49) rotate(-4) scale(.82)"/><use href="#dc-wild" x="-12" y="-34" width="24" height="34" transform="translate(78 49) rotate(3) scale(1.25)"/><use href="#dc-herb" x="-10" y="-50" width="20" height="50" transform="translate(130 49) scale(.95)"/><use href="#dc-wild" x="-12" y="-34" width="24" height="34" transform="translate(182 49) rotate(-3) scale(-1.15 1.15)"/><use href="#dc-lav-stalk" x="-10" y="-60" width="20" height="60" transform="translate(234 49) rotate(5) scale(-.78 .78)"/></svg><svg class="icon-dark" viewBox="0 0 260 50" aria-hidden="true" focusable="false"><use href="#dc-euc-big" x="-14" y="-60" width="28" height="60" transform="translate(26 49) rotate(-3) scale(.8)"/><use href="#dc-grass" x="-12" y="-60" width="24" height="60" transform="translate(78 49) scale(.82)"/><use href="#dc-berry" x="-12" y="-60" width="24" height="60" transform="translate(130 49) rotate(2) scale(.8)"/><use href="#dc-euc-thin" x="-10" y="-60" width="20" height="60" transform="translate(182 49) rotate(-2) scale(.82)"/><use href="#dc-euc-round" x="-10" y="-60" width="20" height="60" transform="translate(234 49) rotate(4) scale(.74)"/></svg></div>
   </div>
 
   </div><!-- /viewD -->
@@ -693,8 +756,14 @@
     b.insertAdjacentHTML('beforeend', ic('pin'));
     return b;
   }
-  /* 빈 화면 문구 */
-  function fillEmpty(node, msg) { node.textContent = msg; }
+  /* 빈 화면 일러스트: 라이트=걸린 허브 다발 / 다크=비 그친 숲 */
+  const EMPTY_L = '<svg class="empty-art" viewBox="0 0 240 92" width="200" aria-hidden="true" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8C80 15 160 15 230 8" stroke="#8C7F63"/><path transform="translate(60 12)" stroke="#7D866A" d="M0 0L0 16M0 16C-3 34 -8 50 -11 66M0 16C0 36 0 52 0 70M0 16C3 34 8 50 11 66M-3 18C-1 20 1 20 3 18M0 34C-5 33 -7 30 -7 26 -1 26 0 30 0 34M0 48C5 47 7 44 7 40 1 40 0 44 0 48"/><path transform="translate(120 14)" stroke="#8A7390" d="M0 0L0 16M0 16C-3 34 -8 50 -11 66M0 16C0 36 0 52 0 70M0 16C3 34 8 50 11 66M-3 18C-1 20 1 20 3 18M0 34C-5 33 -7 30 -7 26 -1 26 0 30 0 34M0 48C5 47 7 44 7 40 1 40 0 44 0 48"/><path transform="translate(180 12)" stroke="#8A6A1F" d="M0 0L0 16M0 16C-3 34 -8 50 -11 66M0 16C0 36 0 52 0 70M0 16C3 34 8 50 11 66M-3 18C-1 20 1 20 3 18M0 34C-5 33 -7 30 -7 26 -1 26 0 30 0 34M0 48C5 47 7 44 7 40 1 40 0 44 0 48"/></svg>';
+  const EMPTY_D = '<svg class="empty-art" viewBox="0 0 240 64" width="200" aria-hidden="true" fill="none" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><g stroke="#A8C7A0"><path transform="translate(62 10) scale(2.55)" d="M3.6 9C3.5 5.8 6 3.5 9 3.5 12 3.5 14.5 5.8 14.4 9 11.2 9.4 6.7 9.5 3.6 9M7.7 9.4C7.5 10.8 7.4 12.4 7.1 13.6 8.4 13.9 9.9 13.9 11 13.6 10.7 12.3 10.6 10.8 10.5 9.4M6.3 6.6L6.4 6.7M9.2 5.5L9.3 5.6M11.6 7L11.7 7.1"/><path transform="translate(112 26) scale(1.7)" d="M3.6 9C3.5 5.8 6 3.5 9 3.5 12 3.5 14.5 5.8 14.4 9 11.2 9.4 6.7 9.5 3.6 9M7.7 9.4C7.5 10.8 7.4 12.4 7.1 13.6 8.4 13.9 9.9 13.9 11 13.6 10.7 12.3 10.6 10.8 10.5 9.4M6.3 6.6L6.4 6.7M9.2 5.5L9.3 5.6M11.6 7L11.7 7.1"/></g><path transform="translate(150 30) scale(1.45)" stroke="#C4694F" d="M4.6 8C4.4 5.6 6.4 4.2 8.4 4.2 10.4 4.2 12.4 5.6 12.2 8 10 8.8 6.8 8.8 4.6 8M8.4 4.2C8.5 3.5 8.8 3 9.3 2.6M5.8 9C6.2 11.6 7.2 13.6 8.4 14.8 9.6 13.6 10.6 11.6 11 9M13.6 10.4C15.6 10.2 16.4 12 15.6 14 13.8 14.4 12.6 12.8 13.6 10.4M13.8 11.4C14.4 12.4 14.8 13 15 13.6"/></svg>';
+  function fillEmpty(node, msg) {
+    node.innerHTML = '<span class="th-l">' + EMPTY_L + '<b>아직 말리는 중이에요</b></span><span class="th-d">' + EMPTY_D + '<b>비가 그치길 기다리는 중이에요</b></span>';
+    const sub = el('span', 'sub', msg);
+    node.append(sub);
+  }
   function fillSelect(sel, value) {
     sel.innerHTML = '';
     const o0 = el('option', '', '분류 없음'); o0.value = '';

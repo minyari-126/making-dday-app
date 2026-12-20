@@ -143,7 +143,7 @@
   }
   #catbar button.danger, #icatbar button.danger { color:var(--danger); border-color:var(--danger-bd); }
   .catform { display:flex; gap:8px; margin-top:8px; }
-  .catform input { flex:1; padding:10px 12px; font-size:15px; text-align:left; }
+  .catform input { flex:1; padding:10px 12px; font-size:16px; text-align:left; }
   .catform button.primary { background:var(--green); border-color:var(--green-d); color:var(--on-g); }
   #catmsg, #icatmsg { font-size:12px; color:var(--danger); margin-top:4px; }
 
@@ -188,13 +188,13 @@
 
   /* 목록 안 체크리스트 */
   .cards .checks { margin-top:8px; padding-right:6px; display:flex; flex-direction:column; gap:2px; }
-  .cards .chk { display:flex; align-items:center; gap:10px; padding:6px 0; font-size:15px; cursor:pointer; }
-  .cards .chk input[type=checkbox] { appearance:none; -webkit-appearance:none; width:20px; height:20px; padding:0; margin:0; flex:none; cursor:pointer;
+  .cards .chk, .cal-todo-c .chk { display:flex; align-items:center; gap:10px; padding:6px 0; font-size:15px; cursor:pointer; }
+  .cards .chk input[type=checkbox], .cal-todo-c .chk input[type=checkbox] { appearance:none; -webkit-appearance:none; width:20px; height:20px; padding:0; margin:0; flex:none; cursor:pointer;
     border:1.4px solid var(--green); border-radius:6px 5px 7px 5px / 5px 7px 5px 6px; background:transparent center / 16px no-repeat; }
-  .cards .chk input[type=checkbox]:checked { background-color:var(--green);
+  .cards .chk input[type=checkbox]:checked, .cal-todo-c .chk input[type=checkbox]:checked { background-color:var(--green);
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.4 9.6C5 10.8 6.1 12 7.2 13.6 9.4 9.6 11.8 6.6 14.8 4.2'/%3E%3C/svg%3E"); }
-  .cards .chk span { flex:1; min-width:0; word-break:break-word; }
-  .cards .chk.done span { color:var(--mute); text-decoration:line-through; }
+  .cards .chk span, .cal-todo-c .chk span { flex:1; min-width:0; word-break:break-word; }
+  .cards .chk.done span, .cal-todo-c .chk.done span { color:var(--mute); text-decoration:line-through; }
 
   /* 수정 폼 */
   .cards .edit { display:flex; flex-direction:column; gap:8px; margin-top:10px; padding-right:6px; }
@@ -214,7 +214,7 @@
   .ced { display:flex; flex-direction:column; gap:6px; }
   .crows { display:flex; flex-direction:column; gap:6px; }
   .crow, .cadd { display:flex; gap:6px; align-items:center; }
-  .ced input[type=text] { flex:1; min-width:0; padding:9px 12px; font-size:15px; text-align:left; }
+  .ced input[type=text] { flex:1; min-width:0; padding:9px 12px; font-size:16px; text-align:left; }
   .cadd button {
     flex:none; padding:9px 14px; font-size:14px; border-radius:10px; cursor:pointer; font-family:var(--font-body);
     border:1px solid var(--line); background:var(--soft); color:var(--green-d);
@@ -333,7 +333,7 @@
   mark { background:var(--mark); color:inherit; border-radius:3px; padding:0 1px; }
   .srow { display:flex; gap:8px; margin-bottom:8px; }
   .srow #iSearch { flex:1; min-width:0; margin-bottom:0; }
-  #iSort { flex:none; width:auto; padding:10px 8px; font-size:14px; }
+  #iSort { flex:none; width:auto; padding:10px 8px; font-size:16px; }
   #sdTags { display:none; gap:6px; overflow-x:auto; padding:2px 2px 6px; margin-top:6px; }
   #sdTags::-webkit-scrollbar { display:none; }
   #sdTags .chip { padding:5px 11px; font-size:13px; }
@@ -370,7 +370,7 @@
   .bk-btns .chip { font-size:14px; }
   .bk-file { position:relative; display:inline-block; }
   .bk-file input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
-  #bkPaste { min-height:84px; font-size:14px; }
+  #bkPaste { min-height:84px; font-size:16px; }
   #bkMsg { font-size:13px; color:var(--sub); margin-top:6px; min-height:16px; }
 
   /* 다크 2 · 비에 젖은 숲과 짙은 흙 */
@@ -387,7 +387,7 @@
     --today:#2B3D31; --today-bd:#5E7F66; --sun:#E48C7E; --sat:#8FB2D1;
     --toast:#3A2C1D; --mark:rgba(209,154,94,.4); --open-bg:rgba(255,255,255,.03); --mode-fg:#B9C6BC;
     --br-badge:12px 2px 12px 2px; --ctop:3px solid #5E7F66; --cin-sh:inset 0 0 0 3px #202C25, inset 0 0 0 4px #2B3B31; }
-  html[data-theme=dark] .cards .chk.done span { color:var(--mute); }
+  html[data-theme=dark] .cards .chk.done span, html[data-theme=dark] .cal-todo-c .chk.done span { color:var(--mute); }
   html[data-theme=dark] {
     --dd-p-bg:#e8e2d2;  --dd-p-fg:#675e4d;  --dd-p-dot:#a89f8b;
     --dd-0-bg:#8f3d31;  --dd-0-fg:#fbf3e1;  --dd-0-dot:#8f3d31;
